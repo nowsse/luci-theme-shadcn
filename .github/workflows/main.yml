@@ -1,0 +1,30 @@
+name: Build IPK and APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['24.10.4', '25.12.5']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: eamonxg/build-luci-package@v2
+        id: build
+        with:
+          sdk: ${{ matrix.sdk }}
+          packages: '[{"pkg":"luci-theme-shadcn","path":"."}]'
+          index_tools: 'false'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: luci-theme-shadcn-${{ matrix.sdk }}-${{ steps.build.outputs.pkg_type }}
+          path: out/*.${{ steps.build.outputs.pkg_type }}
+          if-no-files-found: error
